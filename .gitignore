@@ -10,3 +10,4 @@ __pycache__/
 data/raw/tl_2020_*/
 data/raw/*.zip
 docs/print.css
+.venv/

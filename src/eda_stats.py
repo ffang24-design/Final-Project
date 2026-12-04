@@ -1,6 +1,6 @@
 """
-CSE 163 Final Project - Part 2 (EDA)
-Person 1: dataset structure, missingness, and descriptive statistics.
+CSE 163 Final Project
+Dataset structure, missingness, and descriptive statistics.
 
 Reads the files written by data_cleaning.py and, for each dataset and each
 dataset combination, reports size, missing data, seven-number summaries of

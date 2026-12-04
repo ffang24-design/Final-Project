@@ -1,5 +1,5 @@
 """
-CSE 163 Final Project - Part 2 (EDA)
+CSE 163 Final Project
 Tests for data_cleaning.py on small hand-made inputs whose answers can be
 checked by hand. No network access or downloaded data is needed.
 
@@ -132,6 +132,20 @@ def test_clean_site_list():
     assert not clean.duplicated(['site', 'language']).any()
 
 
+def test_site_language_map():
+    assert set(dc.SITE_LANGUAGE_MAP.values()) <= set(dc.DETAILED_TO_BROAD)
+    sites = pd.DataFrame({
+        'site': ['A', 'B'],
+        'languages': ['Amharic; Oromo; Tigrinya', 'Russian; Hmong'],
+    })
+    clean = dc.clean_site_list(sites, language_map=dc.SITE_LANGUAGE_MAP)
+    pairs = set(zip(clean['site'], clean['language']))
+    assert pairs == {
+        ('A', 'Other and unspecified languages'),
+        ('B', 'Russian, Polish, or other Slavic languages'),
+        ('B', 'Other Asian and Pacific Island languages')}
+
+
 def main():
     test_make_geoid()
     test_clean_values()
@@ -141,6 +155,7 @@ def main():
     test_percent_and_cv()
     test_detailed_to_broad_covers_c16001()
     test_clean_site_list()
+    test_site_language_map()
     print('All data_cleaning tests passed.')
 
 

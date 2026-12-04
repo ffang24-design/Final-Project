@@ -1,77 +1,122 @@
-# CSE 163 Final Project — Exploratory Data Analysis
+# Language Access Needs for Older Adults in King County
 
-This project explores language assistance needs among older adults in King County and compares those needs with documented language offerings at Sound Generations.
+CSE 163 final project by Falinna Fang, Yao Chen, and Landy Zhong.
+
+We ask which language groups among King County adults aged 65 and over
+have the greatest need for English assistance, how well the language
+offerings documented for Sound Generations program sites cover those
+needs, and what broad census language categories hide about specific
+communities.
+
+## Setup
+
+Python 3.9 or later. Install the libraries with:
+
+```
+pip install -r requirements.txt
+```
+
+This installs pandas, numpy, requests, matplotlib, seaborn, geopandas,
+and flake8.
 
 ## Data
 
-- ACS B16004: age, language, and English proficiency.
-- ACS C16001: detailed language groups for residents aged 5 and older.
-- Census tract boundaries.
-- Sound Generations program and language information.
+All commands below are run from the repository root.
 
-## Responsibilities
+| Dataset | Where it is | What you need to do |
+|---|---|---|
+| ACS 2024 5-year tables B16004 and C16001, King County (county and every census tract) | `data/raw/B16004_*.csv`, `data/raw/C16001_*.csv`, plus `*_variables.json` metadata | Nothing. The raw API responses are committed, so no API key is needed. |
+| 2020 TIGER/Line census tracts, Washington | not committed (large) | Download https://www2.census.gov/geo/tiger/TIGER2020/TRACT/tl_2020_53_tract.zip and unzip it into `data/raw/tl_2020_53_tract/`, so that `data/raw/tl_2020_53_tract/tl_2020_53_tract.shp` exists. |
+| Sound Generations site list | `data/raw/sound_generations_sites.csv` | Nothing. See below for how it was compiled. |
 
-### Person 1 — Data Cleaning & Statistical Analysis
+Without the tract boundaries the bar charts and tables are still
+produced; the maps and the boundary-merge check are skipped with a
+message.
 
-Load and clean data using pandas, document dataset structure and missingness, calculate descriptive statistics and categorical counts, and write the Dataset section and statistical findings.
+### Downloading the ACS tables again (optional)
 
-### Person 2 — Visualizations & Findings
+Delete the four ACS CSVs in `data/raw/`, get a free key at
+https://api.census.gov/data/key_signup.html, and set
+`export CENSUS_API_KEY=<your key>` (or save it in `~/.census_api_key`)
+before running `data_cleaning.py`. Never commit the key. Example query:
 
-Create at least two visualizations per dataset or required dataset combination. Include titles, legends where applicable, captions, and explanations of patterns, relationships, and anomalies.
+```
+https://api.census.gov/data/2024/acs/acs5?get=group(B16004)&for=tract:*&in=state:53%20county:033&key=<key>
+```
 
-### Person 3 — Testing & Report Integration
+### Sound Generations site list
 
-Update research questions, motivation, methods, and challenge goals. Write tests using assertions, check flake8 compliance, evaluate the work plan, document collaboration, and combine contributions into `eda.pdf`.
+We compiled `data/raw/sound_generations_sites.csv` by hand on 2026-12-04
+from Sound Generations' public Community Dining locations page
+(https://soundgenerations.org/our-programs/food-security/community-dining/locations/).
+It has one row per site address (48 rows) with these columns:
+
+- `site`, `address`, `city`, `zip`, `schedule`: as written on the page.
+- `section`: the heading the site is listed under on the page.
+- `community_stated`: the community or cuisine the page names for the
+  site, such as "Vietnamese meals".
+- `languages`: languages for the site, separated by semicolons.
+- `language_basis`: `stated` if a web page names the language
+  (`language_source_url` gives that page), `inferred_from_community` if
+  we inferred it from `community_stated`, and `none` if no language
+  information was found.
+- `site_source_url`, `retrieved`: where and when the row was collected.
+
+`data_cleaning.py` maps each language to one of the twelve C16001
+language categories (`SITE_LANGUAGE_MAP`) so that site counts can be
+compared with ACS need estimates.
+
+Most languages are inferred from the community or cuisine named on the
+page, not from a statement about the language of service. The report
+discusses this limitation.
+
+## Files
+
+| File | Description |
+|---|---|
+| `src/data_cleaning.py` | Loads (or downloads) the ACS tables, cleans and reshapes them into tidy tables, computes English assistance need by language, and cleans the site list. Writes `data/clean/`. |
+| `src/eda_stats.py` | Reads `data/clean/` and reports dataset size, missing data, descriptive statistics, category counts, the broad-versus-detailed language comparison, the tract boundary merge check, and site counts by language. Writes `results/tables/` and `results/eda_summary.md`. |
+| `src/visualizations.py` | Reads `data/clean/` and the tract boundaries and saves the six figures to `results/figures/`. |
+| `src/test_data_cleaning.py` | Tests for `data_cleaning.py` using small hand-made inputs. |
+| `src/test_eda_stats.py` | Tests for `eda_stats.py` using small hand-made inputs. |
+| `requirements.txt` | Libraries to install. |
+
+## How to reproduce the results
+
+Run these in order from the repository root:
+
+```
+python src/data_cleaning.py      # writes data/clean/
+python src/eda_stats.py          # writes results/tables/ and results/eda_summary.md
+python src/visualizations.py     # writes results/figures/
+```
+
+To run the tests and the style check:
+
+```
+python src/test_data_cleaning.py
+python src/test_eda_stats.py
+flake8 src
+```
+
+Each test program prints a message when all of its tests pass. The tests
+need no downloaded data or network access.
 
 ## Repository layout
 
 ```
-docs/
-  proposal.pdf            Part 1 proposal (submitted)
-  assignment/             course specs: proposal.md, eda.md, strands.md
-src/
-  data_cleaning.py        download (Census API) + clean ACS tables, site list
-  eda_stats.py            dataset size, missingness, summaries, joins
-  test_data_cleaning.py   tests for data_cleaning.py (small hand-made data)
+src/                 analysis, visualization, and test modules
 data/
-  raw/                    raw API responses + variable metadata (committed)
-  clean/                  tidy tables written by data_cleaning.py
+  raw/               ACS API responses, variable metadata, site list
+  clean/             tidy tables written by data_cleaning.py
 results/
-  eda_summary.md          generated summary used for eda.pdf
-  tables/                 generated CSV tables
-  figures/                plots
+  tables/            CSV tables written by eda_stats.py
+  figures/           figures written by visualizations.py
+  eda_summary.md     summary written by eda_stats.py
+docs/
+  proposal.pdf       Part 1 proposal
+  eda.pdf            Part 2 EDA report
+  eda_report.md      source for eda.pdf
+  assignment/        course specifications
+requirements.txt
 ```
-
-## How to run
-
-Run every command from the repository root (Python 3 with pandas,
-requests, matplotlib, geopandas, flake8):
-
-```
-python src/data_cleaning.py      # writes data/clean/
-python src/eda_stats.py          # writes results/eda_summary.md and results/tables/
-python src/test_data_cleaning.py
-flake8 src
-```
-
-## Getting the data
-
-- **ACS 2024 5-year, tables B16004 and C16001** (King County, WA:
-  state 53, county 033; county and every census tract). The raw responses
-  are already in `data/raw/`, so no key is needed to rerun. To download
-  again, delete those CSVs, get a free key at
-  https://api.census.gov/data/key_signup.html, and set
-  `export CENSUS_API_KEY=<your key>` (or save it in `~/.census_api_key`).
-  **Never commit the key.** Example query:
-  `https://api.census.gov/data/2024/acs/acs5?get=group(B16004)&for=tract:*&in=state:53%20county:033&key=<key>`
-- **2020 TIGER/Line census tracts, Washington** (not the HW mapping
-  shapefile, which uses older tracts):
-  https://www2.census.gov/geo/tiger/TIGER2020/TRACT/tl_2020_53_tract.zip —
-  unzip into `data/raw/tl_2020_53_tract/` (ignored by git).
-- **Sound Generations site list** (provided by the partner through the
-  instructor for Strand B): save as `data/raw/sound_generations_sites.csv`
-  with columns `site` and `languages`.
-
-## Deliverables
-
-Runnable Python analysis and visualization scripts, testing files, summary tables, plots, and the final EDA report.

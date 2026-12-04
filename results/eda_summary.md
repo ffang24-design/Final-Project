@@ -365,4 +365,51 @@ need_cv        1130        57.07
 
 ## Sound Generations site list
 
-Site list not found; skipped.
+- **Site-language table**: 51 rows x 13 columns. One row per site x language offered.
+
+**Site table** (`results/tables/sites_missing.csv`)
+
+```
+                     n_missing  pct_missing
+address                      1         1.96
+city                         1         1.96
+zip                          1         1.96
+community_stated            25        49.02
+language_source_url         45        88.24
+schedule                     3         5.88
+language_raw                25        49.02
+```
+
+**Sites per language** (`results/tables/sites_counts_language.csv`)
+
+```
+                                  language  count
+                                   Unknown     25
+           Other and unspecified languages      8
+  Other Asian and Pacific Island languages      4
+                                   Spanish      3
+                                    Korean      3
+       Chinese (incl. Mandarin, Cantonese)      2
+Russian, Polish, or other Slavic languages      2
+                                Vietnamese      2
+                  Tagalog (incl. Filipino)      1
+             Other Indo-European languages      1
+```
+
+**Site counts vs. need** (`results/tables/combo_sites_vs_need.csv`)
+
+```
+GEOID                    NAME                                   language  total_5plus  need_5plus  need_moe  need_pct  need_cv                        broad_group  n_sites
+53033 King County, Washington                                    Spanish       153276       61573  2,829.00     40.17     2.79                            Spanish        3
+53033 King County, Washington                  French, Haitian, or Cajun        13610        2198    661.00     16.15    18.28      Other Indo-European languages        0
+53033 King County, Washington    German or other West Germanic languages        10224        1118    346.00     10.94    18.81      Other Indo-European languages        0
+53033 King County, Washington Russian, Polish, or other Slavic languages        48309       20129  1,962.00     41.67     5.93      Other Indo-European languages        2
+53033 King County, Washington              Other Indo-European languages        96547       20687  1,530.00     21.43     4.50      Other Indo-European languages        1
+53033 King County, Washington                                     Korean        25518       11820  1,135.00     46.32     5.84 Asian and Pacific Island languages        3
+53033 King County, Washington        Chinese (incl. Mandarin, Cantonese)       110935       47733  2,272.00     43.03     2.89 Asian and Pacific Island languages        2
+53033 King County, Washington                                 Vietnamese        41294       24413  1,675.00     59.12     4.17 Asian and Pacific Island languages        2
+53033 King County, Washington                   Tagalog (incl. Filipino)        28784        9304  1,099.00     32.32     7.18 Asian and Pacific Island languages        1
+53033 King County, Washington   Other Asian and Pacific Island languages        82503       25302  1,764.00     30.67     4.24 Asian and Pacific Island languages        4
+53033 King County, Washington                                     Arabic        11563        3901  1,070.00     33.74    16.67                    Other languages        0
+53033 King County, Washington            Other and unspecified languages        52078       17789  1,690.00     34.16     5.78                    Other languages        8
+```

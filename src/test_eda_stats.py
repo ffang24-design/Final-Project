@@ -1,5 +1,8 @@
 """
-Tests for the EDA statistical analysis functions.
+CSE 163 Final Project
+Tests for eda_stats.py on small hand-made inputs.
+
+Run from the repository root:  python src/test_eda_stats.py
 """
 
 import math

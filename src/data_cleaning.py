@@ -1,6 +1,6 @@
 """
-CSE 163 Final Project - Part 2 (EDA)
-Person 1: data collection and cleaning.
+CSE 163 Final Project
+Data collection and cleaning.
 
 Downloads ACS 2024 5-year tables B16004 and C16001 for King County, WA
 (county and census-tract level) from the Census API, cleans them, and
@@ -55,6 +55,27 @@ DETAILED_TO_BROAD = {
         'Asian and Pacific Island languages',
     'Arabic': 'Other languages',
     'Other and unspecified languages': 'Other languages',
+}
+
+# Language named for a site in the Sound Generations site list (lower
+# case) -> C16001 detailed language category. Used for research question 2.
+SITE_LANGUAGE_MAP = {
+    'spanish': 'Spanish',
+    'korean': 'Korean',
+    'chinese': 'Chinese (incl. Mandarin, Cantonese)',
+    'vietnamese': 'Vietnamese',
+    'tagalog': 'Tagalog (incl. Filipino)',
+    'russian': 'Russian, Polish, or other Slavic languages',
+    'ukrainian': 'Russian, Polish, or other Slavic languages',
+    'nepali': 'Other Indo-European languages',
+    'japanese': 'Other Asian and Pacific Island languages',
+    'hmong': 'Other Asian and Pacific Island languages',
+    'lao': 'Other Asian and Pacific Island languages',
+    'tongan': 'Other Asian and Pacific Island languages',
+    'amharic': 'Other and unspecified languages',
+    'oromo': 'Other and unspecified languages',
+    'tigrinya': 'Other and unspecified languages',
+    'somali': 'Other and unspecified languages',
 }
 
 # Census API uses large negative numbers as codes for "not available".
@@ -355,8 +376,8 @@ def clean_site_list(sites, site_col='site', language_col='languages',
     df['language_raw'] = df['language_raw'].str.strip()
     df.loc[df['language_raw'] == '', 'language_raw'] = np.nan
     lower = df['language_raw'].str.lower()
-    df['language'] = lower.map(language_map).fillna(
-        df['language_raw'].str.title())
+    mapped = lower.map(language_map).astype(object)
+    df['language'] = mapped.fillna(df['language_raw'].str.title())
     df['language'] = df['language'].fillna('Unknown')
     df = df.drop(columns=[language_col])
     return df.drop_duplicates(subset=[site_col, 'language']).reset_index(
@@ -391,7 +412,8 @@ def main():
             print('Wrote', name, 'tidy', tidy.shape, 'need', need.shape)
 
     if os.path.exists(SITE_FILE):
-        sites = clean_site_list(pd.read_csv(SITE_FILE))
+        sites = clean_site_list(pd.read_csv(SITE_FILE),
+                                language_map=SITE_LANGUAGE_MAP)
         sites.to_csv(os.path.join(CLEAN_DIR, 'sites_languages.csv'),
                      index=False)
         print('Wrote sites_languages', sites.shape)
