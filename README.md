@@ -9,6 +9,42 @@ needs, and what broad census language categories hide about specific
 communities. As an extension we look at where language need and hearing
 difficulty overlap.
 
+## What is in this repository
+
+The code and data for the project are complete. Running the scripts in
+the order given under "How to reproduce the results" rebuilds every
+table and figure from the raw data.
+
+| What | Where | How many |
+|---|---|---|
+| Raw data | `data/raw/` | 3 ACS tables (county and tract), the site list, the geocoded sites |
+| Cleaned data | `data/clean/` | 11 tidy tables |
+| Code | `src/` | 5 modules and 3 test programs (29 tests) |
+| Result tables | `results/tables/` | 19 final tables (`rq1_`, `rq2_`, `rq3_`, `barrier_`) plus the Part 2 EDA tables |
+| Figures | `results/figures/` | 11 figures (`fig01` to `fig11`) |
+| Summary of results | `docs/report_brief.md` | What each result shows and what to say about it in the report |
+
+### Main results
+
+- **RQ1.** An estimated 44,882 (plus or minus 1,640) King County adults
+  65+ speak English less than "very well": 14.0% of all adults 65+.
+  Asian and Pacific Island language speakers are 67.5% of them. Need is
+  concentrated: 89 of 495 census tracts hold half of it. Tract-level
+  estimates are too uncertain to rank individual tracts.
+- **RQ2.** Of 48 Community Dining site addresses, 23 have a documented
+  language. Spanish and Chinese have the most need and the most people
+  per site. A site of any kind is a median 3.2 km from older-adult need,
+  but the nearest site documenting a matching language is a median
+  12.5 km away for Spanish speakers; 20 of the 23 sites with a language
+  are in Seattle.
+- **RQ3.** Within one broad census group the share needing assistance
+  ranges from 31% to 59%. Ten of the 16 languages documented at sites,
+  including the two documented at the most sites, exist in the census
+  only inside residual "other" categories.
+- **Extension.** 45 tracts are in the top quarter for both language need
+  and hearing difficulty among adults 65+ (about 31 expected if the two
+  were unrelated), but the percentages are nearly uncorrelated.
+
 ## Setup
 
 Python 3.9 or later. Install the libraries with:
@@ -114,16 +150,49 @@ flake8 src
 Each test program prints a message when all of its tests pass. The tests
 need no downloaded data or network access.
 
-## Where each result in the report comes from
+## Outputs
 
-| Report item | Table (`results/tables/`) | Figure (`results/figures/`) |
+### Result tables (`results/tables/`)
+
+| Table | What it contains |
+|---|---|
+| `rq1_county_overview` | County totals for adults 65+: population, speakers of another language, number needing assistance, margin of error, shares. |
+| `rq1_group_need` | One row per broad language group: speakers, need, margins of error, within-group percentage, share of all need. |
+| `rq1_pairwise_need_tests`, `rq1_pairwise_rate_tests` | Whether each pair of groups differs in need count and in need percentage at the 90% level. |
+| `rq1_concentration` | How many tracts hold half of the need, and the share held by the top 10% and 20% of tracts. |
+| `rq1_reliability` | How many tract estimates are zero, unreliable (CV above 30%), or reliable. |
+| `rq1_tract_totals` | One row per tract: adults 65+, need (all groups), margin of error, need as a percentage of adults 65+. |
+| `rq2_site_overview` | Counts that describe the site list: addresses, how the language is known, languages named. |
+| `rq2_site_language_pairs` | One row per site and census language category. |
+| `rq2_coverage_detailed` | The twelve C16001 categories (ages 5+): need, sites, stated versus inferred, people per site and per weekly meal day. |
+| `rq2_coverage_broad` | The same comparison for the four B16004 groups using need among adults 65+. |
+| `rq2_sites_by_city` | Sites in Seattle and elsewhere, by broad language group. |
+| `rq2_tract_distances` | Distance from every tract to the nearest site of any kind and of each language group. |
+| `rq2_distance_summary` | Need-weighted median distance and the share of need within 5 km and 10 km, by language group. |
+| `rq3_detailed_languages` | The twelve detailed categories: need, percentage, margins of error, share of the broad group. |
+| `rq3_broad_group_spread` | What each broad group hides: range of need percentages, largest language, share in residual categories. |
+| `rq3_site_language_visibility` | Each language documented at a site and whether the census gives it its own category. |
+| `barrier_tract_overlap` | One row per tract: language need, hearing difficulty, and flags for the top quarter of each and of both. |
+| `barrier_overlap_summary` | Tract counts, shares, and rank correlations for the overlap. |
+
+The other files in `results/tables/` (`b16004_*`, `c16001_*`, `combo_*`,
+`sites_*`) are the Part 2 EDA tables written by `eda_stats.py`.
+
+### Figures (`results/figures/`)
+
+| Figure | What it shows | Question |
 |---|---|---|
-| RQ1 county totals and group comparison | `rq1_county_overview`, `rq1_group_need`, `rq1_pairwise_*_tests` | `fig01_need_by_group` |
-| RQ1 concentration and reliability of tract estimates | `rq1_concentration`, `rq1_reliability`, `rq1_tract_totals` | `fig02_concentration`, `fig03_need_maps_count`, `fig04_need_total_maps`, `fig05_need_maps_pct` |
-| RQ2 coverage by language | `rq2_site_overview`, `rq2_coverage_detailed`, `rq2_coverage_broad` | `fig06_coverage` |
-| RQ2 location and distance | `rq2_sites_by_city`, `rq2_distance_summary`, `rq2_tract_distances` | `fig07_sites_map`, `fig08_distance` |
-| RQ3 detail hidden by broad groups | `rq3_detailed_languages`, `rq3_broad_group_spread`, `rq3_site_language_visibility` | `fig09_detailed_languages`, `fig10_site_language_visibility` |
-| Extension: hearing difficulty | `barrier_overlap_summary`, `barrier_tract_overlap` | `fig11_barrier_overlap` |
+| `fig01_need_by_group` | Need count and within-group percentage for the four broad groups, with margins of error. | RQ1 |
+| `fig02_concentration` | Cumulative share of need against share of tracts. | RQ1 |
+| `fig03_need_maps_count` | Tract maps of need count for each broad group on one colour scale. | RQ1 |
+| `fig04_need_total_maps` | Tract maps of need for all groups together, as a count and as a percentage of adults 65+. | RQ1 |
+| `fig05_need_maps_pct` | Tract maps of need as a percentage of adults 65+ for each broad group. | RQ1 |
+| `fig06_coverage` | Need and documented sites for the twelve detailed categories. | RQ2 |
+| `fig07_sites_map` | Sites drawn over older-adult need, coloured by language group. | RQ2 |
+| `fig08_distance` | Share of need within 5 km and 10 km of a matching site, with median distance. | RQ2 |
+| `fig09_detailed_languages` | Need count and percentage for the twelve detailed categories (ages 5+). | RQ3 |
+| `fig10_site_language_visibility` | Languages documented at sites and their visibility in the census. | RQ3 |
+| `fig11_barrier_overlap` | Language need, hearing difficulty, and the tracts high in both. | Extension |
 
 ## Repository layout
 
