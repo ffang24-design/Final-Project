@@ -25,6 +25,9 @@ API_BASE = 'https://api.census.gov/data/2024/acs/acs5'
 STATE = '53'     # Washington
 COUNTY = '033'   # King County
 TABLES = ['B16004', 'C16001']
+# Hearing difficulty by age (access-barrier extension). Downloaded like
+# the other tables but skipped, with a message, if it is not available.
+HEARING_TABLE = 'B18102'
 GEOGRAPHIES = ['county', 'tract']
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -33,6 +36,8 @@ CLEAN_DIR = os.path.join(ROOT, 'data', 'clean')
 SITE_FILE = os.path.join(RAW_DIR, 'sound_generations_sites.csv')
 
 OLDER_ADULTS = '65 years and over'
+HEARING_OLDER_AGES = ['65 to 74 years', '75 years and over']
+HEARING_DIFFICULTY = 'With a hearing difficulty'
 NEED_LEVELS = ['well', 'not well', 'not at all']
 LESS_THAN_VERY_WELL = 'less than very well'
 
@@ -157,7 +162,7 @@ def download_all():
     """
     os.makedirs(RAW_DIR, exist_ok=True)
     key = read_api_key()
-    for table in TABLES:
+    for table in TABLES + [HEARING_TABLE]:
         meta_path = os.path.join(RAW_DIR, table + '_variables.json')
         if not os.path.exists(meta_path):
             print('Downloading metadata for', table)
@@ -165,6 +170,9 @@ def download_all():
         for geography in GEOGRAPHIES:
             path = os.path.join(RAW_DIR, table + '_' + geography + '.csv')
             if os.path.exists(path):
+                continue
+            if key is None and table == HEARING_TABLE:
+                print('No Census API key; skipped', table, geography)
                 continue
             if key is None:
                 raise RuntimeError('No Census API key found; see the '
@@ -352,6 +360,39 @@ def detailed_need(c16001_tidy):
     return result
 
 
+def hearing_difficulty(wide, labels):
+    """
+    Takes a cleaned wide B18102 table (sex by age by hearing difficulty)
+    and its variable labels. Returns one row per geography for adults 65
+    and over (both sexes, ages 65 to 74 and 75 and over) with the number
+    in the table universe, the number with a hearing difficulty, its
+    margin of error, the percentage with a hearing difficulty, and the
+    coefficient of variation.
+    """
+    universe_cols = []
+    hearing_cols = []
+    for code, label in labels.items():
+        if not code.endswith('E') or code not in wide.columns:
+            continue
+        parts = [part.rstrip(':') for part in label.split('!!')[2:]]
+        if len(parts) < 2 or parts[1] not in HEARING_OLDER_AGES:
+            continue
+        if len(parts) == 2:
+            universe_cols.append(code)
+        elif parts[2] == HEARING_DIFFICULTY:
+            hearing_cols.append(code)
+    moe_cols = [code[:-1] + 'M' for code in hearing_cols]
+    result = wide[['GEOID', 'NAME']].copy()
+    result['universe_65plus'] = wide[universe_cols].sum(axis=1)
+    result['hearing_65plus'] = wide[hearing_cols].sum(axis=1)
+    result['hearing_moe'] = np.sqrt((wide[moe_cols] ** 2).sum(axis=1))
+    result['hearing_pct'] = percent(result['hearing_65plus'],
+                                    result['universe_65plus'])
+    result['hearing_cv'] = coefficient_of_variation(
+        result['hearing_65plus'], result['hearing_moe'])
+    return result
+
+
 # ---------------------------------------------------------------------------
 # Sound Generations site list
 # ---------------------------------------------------------------------------
@@ -410,6 +451,17 @@ def main():
                 need.to_csv(os.path.join(CLEAN_DIR, name + '_need.csv'),
                             index=False)
             print('Wrote', name, 'tidy', tidy.shape, 'need', need.shape)
+
+    for geography in GEOGRAPHIES:
+        path = os.path.join(RAW_DIR,
+                            HEARING_TABLE + '_' + geography + '.csv')
+        if os.path.exists(path):
+            wide = clean_table(pd.read_csv(path, dtype=str), HEARING_TABLE)
+            hearing = hearing_difficulty(wide, load_labels(HEARING_TABLE))
+            name = HEARING_TABLE.lower() + '_' + geography + '_hearing'
+            hearing.to_csv(os.path.join(CLEAN_DIR, name + '.csv'),
+                           index=False)
+            print('Wrote', name, hearing.shape)
 
     if os.path.exists(SITE_FILE):
         sites = clean_site_list(pd.read_csv(SITE_FILE),

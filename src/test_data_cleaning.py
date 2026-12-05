@@ -146,6 +146,34 @@ def test_site_language_map():
         ('B', 'Other Asian and Pacific Island languages')}
 
 
+def test_hearing_difficulty():
+    base = 'Estimate!!Total:!!'
+    labels = {
+        'T_003E': base + 'Male:!!65 to 74 years:',
+        'T_004E': base + 'Male:!!65 to 74 years:!!With a hearing difficulty',
+        'T_005E': base + 'Female:!!75 years and over:',
+        'T_006E': (base + 'Female:!!75 years and over:!!'
+                   + 'With a hearing difficulty'),
+        'T_007E': base + 'Male:!!18 to 34 years:!!With a hearing difficulty',
+        'T_008E': base + 'Male:!!65 to 74 years:!!No hearing difficulty',
+    }
+    wide = pd.DataFrame({
+        'GEOID': ['1', '2'], 'NAME': ['Tract 1', 'Tract 2'],
+        'T_003E': [100, 0], 'T_004E': [20, 0], 'T_004M': [3.0, 9.0],
+        'T_005E': [100, 0], 'T_006E': [40, 0], 'T_006M': [4.0, 9.0],
+        'T_007E': [99, 99], 'T_007M': [9.0, 9.0],
+        'T_008E': [80, 0], 'T_008M': [9.0, 9.0],
+    })
+    result = dc.hearing_difficulty(wide, labels)
+    first = result.iloc[0]
+    assert first['universe_65plus'] == 200
+    assert first['hearing_65plus'] == 60
+    assert math.isclose(first['hearing_moe'], 5.0)
+    assert math.isclose(first['hearing_pct'], 30.0)
+    # a tract with nobody 65+ has an undefined percentage, not zero
+    assert math.isnan(result.iloc[1]['hearing_pct'])
+
+
 def main():
     test_make_geoid()
     test_clean_values()
@@ -156,6 +184,7 @@ def main():
     test_detailed_to_broad_covers_c16001()
     test_clean_site_list()
     test_site_language_map()
+    test_hearing_difficulty()
     print('All data_cleaning tests passed.')
 
 

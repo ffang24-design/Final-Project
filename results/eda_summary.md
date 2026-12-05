@@ -365,7 +365,7 @@ need_cv        1130        57.07
 
 ## Sound Generations site list
 
-- **Site-language table**: 51 rows x 13 columns. One row per site x language offered.
+- **Site-language table**: 51 rows x 14 columns. One row per site x language offered.
 
 **Site table** (`results/tables/sites_missing.csv`)
 
@@ -377,6 +377,7 @@ zip                          1         1.96
 community_stated            25        49.02
 language_source_url         45        88.24
 schedule                     3         5.88
+meal_days_per_week           3         5.88
 language_raw                25        49.02
 ```
 

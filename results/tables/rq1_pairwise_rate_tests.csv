@@ -1,0 +1,7 @@
+group_a,group_b,difference,z,significant_90
+Asian and Pacific Island languages,Other Indo-European languages,26.112091884731264,13.893143305984074,True
+Asian and Pacific Island languages,Spanish,20.83856859576435,4.962085570242664,True
+Asian and Pacific Island languages,Other languages,5.724677633426111,1.002316653004553,False
+Other Indo-European languages,Spanish,-5.2735232889669135,-1.2610838262989192,False
+Other Indo-European languages,Other languages,-20.387414251305152,-3.5777709602344876,True
+Spanish,Other languages,-15.113890962338239,-2.2146218894234346,True

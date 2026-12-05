@@ -1,0 +1,17 @@
+site_language,n_sites,census_category,visibility
+Russian,1,"Russian, Polish, or other Slavic languages",named in a shared category
+Korean,3,Korean,own category
+Spanish,3,Spanish,own category
+Chinese,2,"Chinese (incl. Mandarin, Cantonese)",own category
+Vietnamese,2,Vietnamese,own category
+Tagalog,1,Tagalog (incl. Filipino),own category
+Amharic,4,Other and unspecified languages,residual category
+Tigrinya,4,Other and unspecified languages,residual category
+Oromo,3,Other and unspecified languages,residual category
+Somali,3,Other and unspecified languages,residual category
+Hmong,1,Other Asian and Pacific Island languages,residual category
+Japanese,1,Other Asian and Pacific Island languages,residual category
+Lao,1,Other Asian and Pacific Island languages,residual category
+Nepali,1,Other Indo-European languages,residual category
+Tongan,1,Other Asian and Pacific Island languages,residual category
+Ukrainian,1,"Russian, Polish, or other Slavic languages",residual category

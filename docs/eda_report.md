@@ -59,7 +59,7 @@ Asian and Pacific Island language speakers have the highest estimated count and 
 
 ::: {.figure-item}
 
-![Figure 1](../results/figures/plot1_older_adult_need_count.png)
+![Figure 1](eda_figures/plot1_older_adult_need_count.png)
 
 **Figure 1.** Estimated count of adults aged 65+ needing English assistance by broad language group.
 
@@ -67,7 +67,7 @@ Asian and Pacific Island language speakers have the highest estimated count and 
 
 ::: {.figure-item}
 
-![Figure 2](../results/figures/plot2_older_adult_need_percentage.png)
+![Figure 2](eda_figures/plot2_older_adult_need_percentage.png)
 
 **Figure 2.** Within-group percentage of adults aged 65+ needing English assistance.
 
@@ -80,7 +80,7 @@ Asian and Pacific Island language speakers have the highest estimated count and 
 
 Figure 3 maps older-adult language assistance needs across 495 tracts (1,980 tract-language observations). Tract-level estimates can have high sampling uncertainty, so apparent hotspots are exploratory, not definitive tract rankings.
 
-![Figure 3](../results/figures/plot3_geographic_language_needs.png)
+![Figure 3](eda_figures/plot3_geographic_language_needs.png)
 
 **Figure 3.** Geographic distribution of older-adult English assistance needs in King County.
 
@@ -92,7 +92,7 @@ Among residents aged 5+, Spanish (61,573), Chinese including Mandarin and Canton
 
 ::: {.figure-item}
 
-![Figure 4](../results/figures/plot4_detailed_language_percentage.png)
+![Figure 4](eda_figures/plot4_detailed_language_percentage.png)
 
 **Figure 4.** Within-language English assistance-need percentages, ages 5+.
 
@@ -100,7 +100,7 @@ Among residents aged 5+, Spanish (61,573), Chinese including Mandarin and Canton
 
 ::: {.figure-item}
 
-![Figure 5](../results/figures/plot5_detailed_language_count.png)
+![Figure 5](eda_figures/plot5_detailed_language_count.png)
 
 **Figure 5.** Estimated English assistance-need counts by detailed language, ages 5+.
 
