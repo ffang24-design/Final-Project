@@ -30,12 +30,10 @@ All commands below are run from the repository root.
 | Sound Generations site list | `data/raw/sound_generations_sites.csv` | Nothing. See below for how it was compiled. |
 | Geocoded sites | `data/raw/sites_geocoded.csv` | Nothing. Written by `geocode_sites.py` with the Census geocoder and committed. |
 | 2020 TIGER/Line census tracts, Washington | not committed (large) | Download https://www2.census.gov/geo/tiger/TIGER2020/TRACT/tl_2020_53_tract.zip and unzip it into `data/raw/tl_2020_53_tract/`, so that `data/raw/tl_2020_53_tract/tl_2020_53_tract.shp` exists. |
-| ACS 2024 5-year table B18102 (hearing difficulty by age), King County | `data/raw/B18102_*.csv` if present | Only needed for the hearing-difficulty extension. If the files are not in `data/raw/`, set a Census API key (below) and run `data_cleaning.py`. |
+| ACS 2024 5-year table B18102 (hearing difficulty by age), King County | `data/raw/B18102_*.csv`, plus `B18102_variables.json` | Nothing. The raw API responses are committed. |
 
 Without the tract boundaries the tables and bar charts are still
 produced; the maps and the distance analysis are skipped with a message.
-Without the B18102 files the hearing-difficulty overlap is skipped with a
-message.
 
 ### Census API key (only to download ACS tables again)
 

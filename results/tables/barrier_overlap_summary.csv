@@ -1,0 +1,10 @@
+measure,value
+Tracts,495.0
+Tracts high in language need,125.0
+Tracts high in hearing difficulty,124.0
+Tracts high in both,45.0
+"Tracts high in both, expected if unrelated",31.31313131313131
+% of language need in tracts high in both,24.887482732498555
+% of hearing difficulty in tracts high in both,20.209856283256254
+Spearman correlation of counts,0.30464061932837294
+Spearman correlation of percentages,0.04946071480091135
